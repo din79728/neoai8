@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>NEO AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes" />
+  <style>
+    /* iPhone Liquid Glass Effect */
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      --glass-blur: blur(20px);
+      --gradient-black: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+    }
+    
+    /* FULL SCREEN SETUP */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      position: fixed;
+      background: var(--gradient-black);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    
+    /* Liquid Glass Background */
+    .liquid-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 226, 0.2) 0%, transparent 50%);
+      z-index: -1;
+      animation: liquidMove 20s infinite alternate;
+    }
+    
+    @keyframes liquidMove {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-10px, -10px) scale(1.1); }
+    }
+    
+    /* Loading Screen */
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient-black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      transition: opacity 0.8s ease;
+    }
+    
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+    
+    .iphone-loader {
+      width: 120px;
+      height: 120px;
+      position: relative;
+    }
+    
+    .liquid-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+      animation: rotate 2s linear infinite;
+      filter: blur(10px);
+    }
+    
+    .loader-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .logo-text {
+      font-size: 48px;
+      font-weight: 900;
+      background: linear-gradient(45deg, #ffffff, #c0c0c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 4px;
+    }
+    
+    .loading-subtext {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 14px;
+      letter-spacing: 3px;
+      font-weight: 300;
+      text-transform: uppercase;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    
+    /* Main Container */
+    .container {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    
+    /* Header */
+    header {
+      padding: 15px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      position: relative;
+      z-index: 10;
+      min-height: 60px;
+      flex-shrink: 0;
+    }
+    
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .neo-logo {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .logo-letter {
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(45deg, #fff, #c0c0c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .title-container {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .main-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 1px;
+    }
+    
+    .sub-title {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+    
+    /* User Info */
+    .user-info {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #c0c0c0, #ffffff);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #000000;
+      font-size: 16px;
+    }
+    
+    /* Voice Indicator */
+    .voice-indicator {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: rgba(76, 175, 80, 0.1);
+      border-radius: 15px;
+      border: 1px solid rgba(76, 175, 80, 0.3);
+      margin-left: 12px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .voice-active { display: flex; animation: voicePulse 2s infinite; }
+    @keyframes voicePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    
+    /* Navigation */
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+      margin-left: 20px;
+    }
+    
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    
+    /* Panel Container */
+    .panel-container {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .panel {
+      padding: 0;
+      flex: 1;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+    }
+    
+    .panel.active { display: flex; }
+    
+    /* Login Panel */
+    #login {
+      padding: 40px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 25px;
+    }
+    
+    .login-title {
+      font-size: 36px;
+      font-weight: 700;
+      background: linear-gradient(45deg, #ffffff, #c0c0c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    
+    .input-group { margin-bottom: 20px; }
+    
+    .input-label {
+      display: block;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    .input-field {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .input-field:focus {
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    
+    /* Chat Panel - Main Interface with Search Results */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: transparent;
+    }
+    
+    .messages-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .message {
+      max-width: 85%;
+      padding: 16px 20px;
+      border-radius: 20px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      font-size: 14px;
+      animation: messageSlide 0.3s ease-out;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      word-wrap: break-word;
+    }
+    
+    @keyframes messageSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .message-user {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    .message-ai {
+      align-self: flex-start;
+      background: rgba(0, 0, 0, 0.2);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .message-system {
+      align-self: center;
+      background: rgba(76, 175, 80, 0.1);
+      color: #4CAF50;
+      border-color: rgba(76, 175, 80, 0.2);
+      font-size: 13px;
+      padding: 12px 20px;
+    }
+    
+    /* Search Results in Chat */
+    .search-results-container {
+      margin: 10px 0;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    
+    .search-results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .search-results-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    
+    .search-results-count {
+      font-size: 12px;
+      color: #4CAF50;
+      background: rgba(76, 175, 80, 0.1);
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+    
+    .search-result-item {
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .search-result-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+    
+    .search-result-title {
+      color: #4CAF50;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      text-decoration: none;
+    }
+    
+    .search-result-url {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 11px;
+      margin-bottom: 5px;
+      font-family: monospace;
+    }
+    
+    .search-result-description {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    
+    .search-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .search-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .search-loading i {
+      margin-right: 10px;
+      animation: rotate 1s linear infinite;
+    }
+    
+    /* Chat Input Area */
+    .input-container {
+      padding: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      backdrop-filter: blur(20px);
+    }
+    
+    .message-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 14px 20px;
+      font-size: 14px;
+      outline: none;
+      resize: none;
+      min-height: 50px;
+      max-height: 100px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .message-input:focus {
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 15px;
+      padding: 14px 24px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .btn-primary {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .btn-primary:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+    
+    .btn-voice {
+      background: rgba(76, 175, 80, 0.2);
+      color: white;
+      padding: 15px;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+    
+    .btn-voice.listening {
+      background: rgba(244, 67, 54, 0.2);
+      border-color: rgba(244, 67, 54, 0.3);
+      animation: pulse 1.5s infinite;
+    }
+    
+    /* Search Panel (now for direct Bing search) */
+    .search-panel {
+      padding: 30px 25px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: transparent;
+    }
+    
+    .search-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .search-title {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(45deg, #0078D4, #0094FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    
+    .search-input-container {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 16px 20px 16px 50px;
+      font-size: 15px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      backdrop-filter: blur(10px);
+    }
+    
+    .search-input:focus {
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.5);
+    }
+    
+    /* Browser Panel */
+    .browser-container {
+      padding: 15px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .browser-controls {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    
+    .browser-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.7);
+      border-radius: 10px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .browser-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    
+    .browser-url {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 15px;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin: 0 8px;
+    }
+    
+    .webview-frame {
+      flex: 1;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: white;
+      position: relative;
+    }
+    
+    .webview {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    
+    .browser-loading {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 14px;
+      gap: 15px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .browser-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    /* Voice Commands */
+    .voice-commands {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      padding: 15px 25px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: none;
+      align-items: center;
+      gap: 15px;
+      z-index: 1000;
+      max-width: 90vw;
+    }
+    
+    .voice-commands.active {
+      display: flex;
+      animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    
+    /* Scrollbar */
+    .messages-container::-webkit-scrollbar {
+      width: 5px;
+    }
+    
+    .messages-container::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+    }
+    
+    .messages-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+    
+    /* Fade In */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    .hidden { display: none !important; }
+    
+    .error {
+      color: #ff6b6b;
+      font-size: 12px;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 107, 107, 0.2);
+    }
+    
+    .hint {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 12px;
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <!-- Liquid Background -->
+  <div class="liquid-background"></div>
+  
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-container">
+      <div class="iphone-loader">
+        <div class="liquid-ring"></div>
+        <div class="loader-core">
+          <div class="logo-text">N</div>
+        </div>
+      </div>
+      <div class="loading-subtext">NEO AI</div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="container">
+    <header>
+      <div class="logo-container">
+        <div class="neo-logo">
+          <div class="logo-letter">N</div>
+        </div>
+        <div class="title-container">
+          <div class="main-title">NEO AI</div>
+          <div class="sub-title">INTELLIGENT ASSISTANT</div>
+        </div>
+      </div>
+      
+      <!-- Voice Indicator -->
+      <div class="voice-indicator" id="voiceIndicator">
+        <div class="voice-dot" style="width: 8px; height: 8px; background: #4CAF50; border-radius: 50%; animation: dotPulse 1s infinite;"></div>
+        <div class="voice-text">Listening for "NEO"...</div>
+      </div>
+      
+      <!-- Navigation -->
+      <div class="nav-buttons hidden" id="navButtons">
+        <button class="nav-btn active" id="navChat">
+          <i class="fas fa-comment"></i> Chat
+        </button>
+        <button class="nav-btn" id="navSearch">
+          <i class="fas fa-search"></i> Search
+        </button>
+        <button class="nav-btn hidden" id="navBrowser">
+          <i class="fas fa-globe"></i> Browser
+        </button>
+      </div>
+      
+      <!-- User Info -->
+      <div class="user-info hidden" id="userInfo">
+        <div class="user-avatar">S</div>
+        <div class="user-name">Seif</div>
+      </div>
+    </header>
+
+    <!-- Panel Container -->
+    <div class="panel-container">
+      <!-- Login Panel -->
+      <div id="login" class="panel active">
+        <div class="login-title">NEO AI</div>
+        <div class="input-group">
+          <label class="input-label">Username</label>
+          <input type="text" id="username" class="input-field" placeholder="Enter username" value="seif_123">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <input type="password" id="password" class="input-field" placeholder="Enter password" value="890890">
+        </div>
+        <button id="loginBtn" class="btn btn-primary">
+          <i class="fas fa-sign-in-alt"></i> Access System
+        </button>
+        <div id="loginErr" class="error hidden"></div>
+        <div class="hint">
+          <i class="fas fa-microphone"></i> Say "NEO" to activate voice commands
+        </div>
+      </div>
+
+      <!-- Chat Panel (Now includes search results) -->
+      <div id="chat" class="panel">
+        <div class="chat-container">
+          <div id="messages" class="messages-container"></div>
+          
+          <!-- Search Results will be inserted here -->
+          
+          <div class="input-container">
+            <textarea id="messageInput" class="message-input" placeholder="Type your message, search query, or say 'NEO'... (Enter to send)"></textarea>
+            <button id="voiceBtn" class="btn btn-voice">
+              <i class="fas fa-microphone"></i>
+            </button>
+            <button id="sendBtn" class="btn btn-primary">
+              Send
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Panel (Direct Bing Search) -->
+      <div id="search" class="panel">
+        <div class="search-panel">
+          <div class="search-header">
+            <div class="search-title">Bing Web Search</div>
+            <div style="color: rgba(255,255,255,0.6); font-size: 14px; margin-top: 10px;">Direct web search powered by Bing</div>
+          </div>
+          <div class="search-input-container">
+            <div class="search-icon"><i class="fas fa-search"></i></div>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search the web with Bing...">
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button id="searchBtn" class="btn btn-primary" style="flex: 1;">
+              <i class="fas fa-search"></i> Bing Search
+            </button>
+            <button id="luckyBtn" class="btn btn-primary" style="flex: 1;">
+              <i class="fas fa-bolt"></i> I'm Feeling Lucky
+            </button>
+          </div>
+          <div id="searchPanelResults" style="margin-top: 20px; flex: 1; overflow-y: auto; display: none; color: white;">
+            <!-- Bing search results will appear here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Browser Panel -->
+      <div id="browser" class="panel">
+        <div class="browser-container">
+          <div class="browser-controls">
+            <button class="browser-btn" id="browserBack" title="Back">
+              <i class="fas fa-arrow-left"></i>
+            </button>
+            <button class="browser-btn" id="browserForward" title="Forward">
+              <i class="fas fa-arrow-right"></i>
+            </button>
+            <button class="browser-btn" id="browserRefresh" title="Refresh">
+              <i class="fas fa-redo"></i>
+            </button>
+            <button class="browser-btn" id="browserHome" title="Home">
+              <i class="fas fa-home"></i>
+            </button>
+            <div class="browser-url" id="browserUrl" title="Current URL">about:blank</div>
+            <button class="browser-btn" id="openExternal" title="Open in new tab">
+              <i class="fas fa-external-link-alt"></i>
+            </button>
+          </div>
+          <div class="webview-frame">
+            <iframe id="webview" class="webview" src="about:blank" sandbox="allow-same-origin allow-scripts allow-popups allow-forms"></iframe>
+            <div id="browserLoading" class="browser-loading hidden">
+              <div class="browser-spinner"></div>
+              <div>Loading page...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice Commands Help -->
+  <div class="voice-commands" id="voiceCommands">
+    <div style="color: white; font-size: 12px;">
+      <strong>Voice Commands:</strong> Say "NEO" then your command
+    </div>
+  </div>
+
+  <script>
+    // ========== CONFIGURATION ==========
+    const CONFIG = {
+      API_URL: 'http://localhost:5000/api/chat',
+      VALID_USER: 'seif_123',
+      VALID_PASS: '890890',
+      VOICE_ACTIVATION_WORD: 'neo',
+      DEFAULT_VOICE_LANG: 'en-US',
+      BING_SEARCH_URL: 'https://www.bing.com/search?q='
+    };
+
+    // ========== STATE MANAGEMENT ==========
+    let state = {
+      neoActivated: false,
+      isListening: false,
+      recognition: null,
+      currentPanel: 'chat',
+      browserHistory: ['about:blank'],
+      currentHistoryIndex: 0,
+      chatMessages: [],
+      isProcessing: false,
+      currentSearchResults: null
+    };
+
+    // ========== DOM ELEMENTS ==========
+    const els = {
+      loading: document.getElementById('loading-screen'),
+      login: document.getElementById('login'),
+      chat: document.getElementById('chat'),
+      search: document.getElementById('search'),
+      browser: document.getElementById('browser'),
+      
+      // Login
+      loginBtn: document.getElementById('loginBtn'),
+      username: document.getElementById('username'),
+      password: document.getElementById('password'),
+      loginErr: document.getElementById('loginErr'),
+      
+      // Navigation
+      navButtons: document.getElementById('navButtons'),
+      userInfo: document.getElementById('userInfo'),
+      navChat: document.getElementById('navChat'),
+      navSearch: document.getElementById('navSearch'),
+      navBrowser: document.getElementById('navBrowser'),
+      
+      // Voice
+      voiceIndicator: document.getElementById('voiceIndicator'),
+      voiceCommands: document.getElementById('voiceCommands'),
+      voiceBtn: document.getElementById('voiceBtn'),
+      
+      // Chat
+      messageInput: document.getElementById('messageInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      messages: document.getElementById('messages'),
+      
+      // Search
+      searchInput: document.getElementById('searchInput'),
+      searchBtn: document.getElementById('searchBtn'),
+      luckyBtn: document.getElementById('luckyBtn'),
+      searchPanelResults: document.getElementById('searchPanelResults'),
+      
+      // Browser
+      webview: document.getElementById('webview'),
+      browserUrl: document.getElementById('browserUrl'),
+      browserBack: document.getElementById('browserBack'),
+      browserForward: document.getElementById('browserForward'),
+      browserRefresh: document.getElementById('browserRefresh'),
+      browserHome: document.getElementById('browserHome'),
+      openExternal: document.getElementById('openExternal'),
+      browserLoading: document.getElementById('browserLoading')
+    };
+
+    // ========== UTILITY FUNCTIONS ==========
+    function show(el) { el.classList.remove('hidden'); }
+    function hide(el) { el.classList.add('hidden'); }
+
+    function showPanel(panelName) {
+      [els.login, els.chat, els.search, els.browser].forEach(p => {
+        p.classList.remove('active');
+        hide(p);
+      });
+      
+      els[panelName].classList.add('active');
+      show(els[panelName]);
+      state.currentPanel = panelName;
+      
+      els.navChat.classList.toggle('active', panelName === 'chat');
+      els.navSearch.classList.toggle('active', panelName === 'search');
+      els.navBrowser.classList.toggle('active', panelName === 'browser');
+      
+      setTimeout(() => {
+        if (panelName === 'chat') els.messageInput.focus();
+        else if (panelName === 'search') els.searchInput.focus();
+      }, 100);
+    }
+
+    // ========== LOADING SCREEN ==========
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        els.loading.style.opacity = '0';
+        setTimeout(() => hide(els.loading), 800);
+      }, 1500);
+    });
+
+    // ========== CHAT FUNCTIONS ==========
+    function addMessage(text, type = 'user') {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message message-${type}`;
+      messageDiv.textContent = text;
+      
+      els.messages.appendChild(messageDiv);
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+
+    function showSearchResultsInChat(query, results) {
+      // Remove any existing search results
+      const existingResults = document.querySelector('.search-results-container');
+      if (existingResults) {
+        existingResults.remove();
+      }
+      
+      // Create search results container
+      const resultsContainer = document.createElement('div');
+      resultsContainer.className = 'search-results-container';
+      
+      // Add header
+      resultsContainer.innerHTML = `
+        <div class="search-results-header">
+          <div class="search-results-title">Search Results for: "${query}"</div>
+          <div class="search-results-count">${results.length} results</div>
+        </div>
+      `;
+      
+      // Add each result
+      results.forEach((result, index) => {
+        const resultDiv = document.createElement('div');
+        resultDiv.className = 'search-result-item';
+        resultDiv.innerHTML = `
+          <div class="search-result-title">${result.title}</div>
+          <div class="search-result-url">${result.url}</div>
+          <div class="search-result-description">${result.description}</div>
+        `;
+        
+        // Click to open in browser
+        resultDiv.addEventListener('click', () => {
+          openBrowser(result.url, result.title);
+          addMessage(`Opening search result: ${result.title}`, 'system');
+        });
+        
+        resultsContainer.appendChild(resultDiv);
+      });
+      
+      // Add action buttons
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'search-actions';
+      actionsDiv.innerHTML = `
+        <button class="btn btn-primary" onclick="showPanel('browser'); openBrowser('${CONFIG.BING_SEARCH_URL}${encodeURIComponent(query)}')">
+          <i class="fas fa-external-link-alt"></i> Open in Bing
+        </button>
+        <button class="btn btn-primary" onclick="clearSearchResults()">
+          <i class="fas fa-times"></i> Clear Results
+        </button>
+      `;
+      
+      resultsContainer.appendChild(actionsDiv);
+      
+      // Insert after messages but before input
+      els.messages.appendChild(resultsContainer);
+      els.messages.scrollTop = els.messages.scrollHeight;
+      
+      // Store current results
+      state.currentSearchResults = results;
+    }
+
+    function clearSearchResults() {
+      const existingResults = document.querySelector('.search-results-container');
+      if (existingResults) {
+        existingResults.remove();
+      }
+      state.currentSearchResults = null;
+    }
+
+    async function sendMessage() {
+      if (state.isProcessing) return;
+      
+      const content = els.messageInput.value.trim();
+      if (!content) return;
+      
+      // Clear search results if showing
+      clearSearchResults();
+      
+      // Add user message
+      addMessage(content, 'user');
+      els.messageInput.value = '';
+      state.isProcessing = true;
+      
+      // Add to message history
+      state.chatMessages.push({ role: 'user', content });
+      
+      // Check if this is a search query
+      const isSearchQuery = content.toLowerCase().includes('search') || 
+                           content.toLowerCase().startsWith('find') ||
+                           content.toLowerCase().includes('look up') ||
+                           content.length < 30; // Short messages might be searches
+      
+      if (isSearchQuery && !content.toLowerCase().includes('?') && content.split(' ').length < 10) {
+        // Show search loading
+        const searchLoading = document.createElement('div');
+        searchLoading.className = 'message message-system';
+        searchLoading.innerHTML = `<i class="fas fa-search fa-spin"></i> Searching for: "${content}"`;
+        els.messages.appendChild(searchLoading);
+        els.messages.scrollTop = els.messages.scrollHeight;
+        
+        // Perform search
+        try {
+          const searchResults = await performBingSearch(content);
+          
+          // Remove loading message
+          searchLoading.remove();
+          
+          // Show search results in chat
+          showSearchResultsInChat(content, searchResults);
+          
+          // Add AI message about search
+          addMessage(`I found ${searchResults.length} results for "${content}". Click any result to open it.`, 'ai');
+          speak(`I found ${searchResults.length} search results for ${content}`);
+          
+        } catch (error) {
+          searchLoading.remove();
+          addMessage(`Search failed: ${error.message}`, 'system');
+        }
+        
+        state.isProcessing = false;
+        return;
+      }
+      
+      // Show typing indicator for AI response
+      const typingIndicator = document.createElement('div');
+      typingIndicator.className = 'message message-ai';
+      typingIndicator.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Thinking...';
+      els.messages.appendChild(typingIndicator);
+      els.messages.scrollTop = els.messages.scrollHeight;
+      
+      try {
+        // Call your API server
+        console.log('Calling API:', CONFIG.API_URL);
+        
+        const response = await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messages: state.chatMessages.slice(-5)
+          })
+        });
+        
+        console.log('API Response status:', response.status);
+        
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('API Response:', data);
+        
+        // Remove typing indicator
+        typingIndicator.remove();
+        
+        // Extract AI response
+        const aiResponse = data.message || data.reply || data.content || 
+                          data.choices?.[0]?.message?.content || 
+                          "I understand your message.";
+        
+        // Add AI response
+        addMessage(aiResponse, 'ai');
+        speak(aiResponse);
+        
+        // Add to message history
+        state.chatMessages.push({ role: 'assistant', content: aiResponse });
+        
+      } catch (error) {
+        console.error('API Error:', error);
+        typingIndicator.remove();
+        
+        // Fallback response
+        const fallbackResponse = getFallbackResponse(content);
+        addMessage(fallbackResponse, 'ai');
+        speak(fallbackResponse);
+        
+        state.chatMessages.push({ role: 'assistant', content: fallbackResponse });
+      }
+      
+      state.isProcessing = false;
+    }
+
+    // ========== SEARCH FUNCTIONS ==========
+    async function performBingSearch(query) {
+      console.log('Performing Bing search for:', query);
+      
+      // In a real app, you would call Bing Search API here
+      // For now, we'll simulate Bing search results
+      
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          const results = [
+            {
+              title: `${query} - Wikipedia`,
+              url: `https://en.wikipedia.org/wiki/${encodeURIComponent(query.replace(/\s+/g, '_'))}`,
+              description: `Wikipedia article about ${query}. Learn more on the free encyclopedia.`
+            },
+            {
+              title: `What is ${query}?`,
+              url: `https://www.bing.com/search?q=what+is+${encodeURIComponent(query)}`,
+              description: `Find definitions, explanations, and information about ${query} on Bing.`
+            },
+            {
+              title: `${query} News`,
+              url: `https://www.bing.com/news/search?q=${encodeURIComponent(query)}`,
+              description: `Latest news and updates about ${query}. Stay informed with current events.`
+            },
+            {
+              title: `${query} Images`,
+              url: `https://www.bing.com/images/search?q=${encodeURIComponent(query)}`,
+              description: `View images, photos, and pictures related to ${query}.`
+            },
+            {
+              title: `${query} Videos`,
+              url: `https://www.bing.com/videos/search?q=${encodeURIComponent(query)}`,
+              description: `Watch videos about ${query} on Bing Videos.`
+            }
+          ];
+          
+          resolve(results);
+        }, 1000); // Simulate network delay
+      });
+    }
+
+    function performDirectBingSearch(query, feelingLucky = false) {
+      if (!query.trim()) return;
+      
+      if (feelingLucky) {
+        // Open first result directly in browser
+        openBrowser(`${CONFIG.BING_SEARCH_URL}${encodeURIComponent(query)}`, `Bing: ${query}`);
+        return;
+      }
+      
+      // Show search panel
+      showPanel('search');
+      
+      // Show loading in search panel
+      els.searchPanelResults.innerHTML = `
+        <div class="search-loading">
+          <i class="fas fa-circle-notch fa-spin"></i> Searching Bing for: "${query}"
+        </div>
+      `;
+      show(els.searchPanelResults);
+      
+      // Simulate search (in real app, call Bing API)
+      setTimeout(() => {
+        const results = [
+          {
+            title: `Bing Search: ${query}`,
+            url: `${CONFIG.BING_SEARCH_URL}${encodeURIComponent(query)}`,
+            description: `Search results for "${query}" on Bing`
+          },
+          {
+            title: `${query} on Wikipedia`,
+            url: `https://en.wikipedia.org/wiki/${encodeURIComponent(query)}`,
+            description: `Free encyclopedia article about ${query}`
+          },
+          {
+            title: `${query} News`,
+            url: `https://www.bing.com/news/search?q=${encodeURIComponent(query)}`,
+            description: `Latest news about ${query}`
+          },
+          {
+            title: `Images of ${query}`,
+            url: `https://www.bing.com/images/search?q=${encodeURIComponent(query)}`,
+            description: `View pictures of ${query}`
+          },
+          {
+            title: `${query} Videos`,
+            url: `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
+            description: `Watch videos about ${query} on YouTube`
+          }
+        ];
+        
+        // Display results in search panel
+        displaySearchPanelResults(results, query);
+      }, 1500);
+    }
+
+    function displaySearchPanelResults(results, query) {
+      els.searchPanelResults.innerHTML = `
+        <div style="margin-bottom: 20px;">
+          <h3 style="color: white; margin: 0 0 10px 0;">Search Results for: "${query}"</h3>
+          <div style="color: rgba(255,255,255,0.6); font-size: 14px;">${results.length} results found</div>
+        </div>
+        ${results.map(result => `
+          <div onclick="openBrowser('${result.url}', '${result.title.replace(/'/g, "\\'")}')" 
+               style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; margin-bottom: 10px; 
+                      border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: all 0.3s;">
+            <div style="color: #4CAF50; font-weight: 600; margin-bottom: 5px;">${result.title}</div>
+            <div style="color: rgba(255,255,255,0.5); font-size: 12px; margin-bottom: 5px;">${result.url}</div>
+            <div style="color: rgba(255,255,255,0.8); font-size: 13px;">${result.description}</div>
+          </div>
+        `).join('')}
+        
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+          <button onclick="openBrowser('${CONFIG.BING_SEARCH_URL}${encodeURIComponent(query)}')" 
+                  class="btn btn-primary" style="flex: 1;">
+            <i class="fas fa-external-link-alt"></i> Open Full Bing Results
+          </button>
+          <button onclick="clearSearchPanelResults()" class="btn btn-primary" style="flex: 1;">
+            <i class="fas fa-times"></i> Clear
+          </button>
+        </div>
+      `;
+      
+      show(els.searchPanelResults);
+    }
+
+    function clearSearchPanelResults() {
+      els.searchPanelResults.innerHTML = '';
+      hide(els.searchPanelResults);
+      els.searchInput.value = '';
+      els.searchInput.focus();
+    }
+
+    // ========== BROWSER FUNCTIONS ==========
+    function openBrowser(url, title = '') {
+      if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('about:')) {
+        url = 'https://' + url;
+      }
+      
+      show(els.browserLoading);
+      els.webview.src = url;
+      els.browserUrl.textContent = url;
+      
+      // Update history
+      state.browserHistory.push(url);
+      state.currentHistoryIndex = state.browserHistory.length - 1;
+      
+      // Show browser panel and navigation
+      showPanel('browser');
+      show(els.navBrowser);
+      
+      // Add system message in chat
+      if (title) {
+        addMessage(`Opening: ${title} (${url})`, 'system');
+      }
+    }
+
+    function browserGoBack() {
+      if (state.currentHistoryIndex > 0) {
+        state.currentHistoryIndex--;
+        show(els.browserLoading);
+        els.webview.src = state.browserHistory[state.currentHistoryIndex];
+        els.browserUrl.textContent = state.browserHistory[state.currentHistoryIndex];
+      }
+    }
+
+    function browserGoForward() {
+      if (state.currentHistoryIndex < state.browserHistory.length - 1) {
+        state.currentHistoryIndex++;
+        show(els.browserLoading);
+        els.webview.src = state.browserHistory[state.currentHistoryIndex];
+        els.browserUrl.textContent = state.browserHistory[state.currentHistoryIndex];
+      }
+    }
+
+    function browserRefresh() { show(els.browserLoading); els.webview.src = els.webview.src; }
+    function browserGoHome() { openBrowser('about:blank'); }
+
+    function openExternal() {
+      const currentUrl = els.webview.src;
+      if (currentUrl && currentUrl !== 'about:blank') {
+        window.open(currentUrl, '_blank');
+      }
+    }
+
+    // ========== VOICE FUNCTIONS ==========
+    function initializeVoiceRecognition() {
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('Voice recognition requires Chrome/Edge browser');
+        return null;
+      }
+      
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.lang = CONFIG.DEFAULT_VOICE_LANG;
+      
+      recognition.onstart = () => {
+        state.isListening = true;
+        els.voiceBtn.classList.add('listening');
+        show(els.voiceIndicator);
+        show(els.voiceCommands);
+      };
+      
+      recognition.onend = () => {
+        state.isListening = false;
+        els.voiceBtn.classList.remove('listening');
+        hide(els.voiceIndicator);
+        hide(els.voiceCommands);
+      };
+      
+      recognition.onresult = (event) => {
+        const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase();
+        
+        if (transcript.includes(CONFIG.VOICE_ACTIVATION_WORD)) {
+          if (!state.neoActivated) {
+            state.neoActivated = true;
+            speak("NEO AI activated. How can I help you?");
+            addMessage("NEO AI activated. How can I help you?", "system");
+          }
+          processVoiceCommand(transcript);
+        }
+      };
+      
+      recognition.onerror = (event) => {
+        console.error('Voice error:', event.error);
+        if (event.error === 'not-allowed') {
+          alert('Please allow microphone access.');
+        }
+      };
+      
+      return recognition;
+    }
+
+    function toggleVoiceRecognition() {
+      if (!state.recognition) {
+        state.recognition = initializeVoiceRecognition();
+        if (!state.recognition) return;
+      }
+      
+      if (state.isListening) {
+        state.recognition.stop();
+      } else {
+        state.recognition.start();
+      }
+    }
+
+    function processVoiceCommand(command) {
+      command = command.replace(CONFIG.VOICE_ACTIVATION_WORD, '').trim();
+      if (!command) return;
+      
+      if (command.includes('search for')) {
+        const query = command.replace('search for', '').trim();
+        if (query) {
+          els.messageInput.value = query;
+          sendMessage();
+        }
+      }
+      else if (command.includes('open')) {
+        const url = command.replace('open', '').trim();
+        if (url) openBrowser(url);
+      }
+      else if (command.includes('switch to')) {
+        const panel = command.replace('switch to', '').trim();
+        if (panel.includes('chat')) showPanel('chat');
+        else if (panel.includes('search')) showPanel('search');
+        else if (panel.includes('browser')) showPanel('browser');
+      }
+      else {
+        els.messageInput.value = command;
+        sendMessage();
+      }
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = CONFIG.DEFAULT_VOICE_LANG;
+      utterance.rate = 0.9;
+      speechSynthesis.speak(utterance);
+    }
+
+    function getFallbackResponse(userMessage) {
+      const lowerMsg = userMessage.toLowerCase();
+      
+      if (lowerMsg.includes('hello')) return "Hello! I'm NEO AI. How can I assist you?";
+      else if (lowerMsg.includes('who created you')) return "I was created by Seif Eldin.";
+      else if (lowerMsg.includes('what can you do')) return "I can chat, search the web, and open websites. Try saying 'search for something'!";
+      else if (lowerMsg.includes('time')) return `The time is ${new Date().toLocaleTimeString()}`;
+      else if (lowerMsg.includes('date')) return `Today is ${new Date().toLocaleDateString()}`;
+      else return "I understand. You can also ask me to search for things! Just type or say 'search for [topic]'.";
+    }
+
+    // ========== EVENT LISTENERS ==========
+    // Login
+    els.loginBtn.addEventListener('click', handleLogin);
+    els.username.addEventListener('keypress', e => e.key === 'Enter' && handleLogin());
+    els.password.addEventListener('keypress', e => e.key === 'Enter' && handleLogin());
+
+    function handleLogin() {
+      const username = els.username.value.trim();
+      const password = els.password.value.trim();
+      
+      if (username === CONFIG.VALID_USER && password === CONFIG.VALID_PASS) {
+        hide(els.login);
+        show(els.navButtons);
+        show(els.userInfo);
+        showPanel('chat');
+        
+        addMessage('Welcome to NEO AI. You can chat with me or search the web. Try "search for AI news"!', 'system');
+        speak('Welcome to NEO AI. System ready.');
+        
+        setTimeout(() => {
+          state.recognition = initializeVoiceRecognition();
+        }, 1000);
+        
+      } else {
+        els.loginErr.textContent = 'Invalid username or password';
+        show(els.loginErr);
+      }
+    }
+
+    // Navigation
+    els.navChat.addEventListener('click', () => showPanel('chat'));
+    els.navSearch.addEventListener('click', () => showPanel('search'));
+    els.navBrowser.addEventListener('click', () => showPanel('browser'));
+
+    // Chat
+    els.sendBtn.addEventListener('click', sendMessage);
+    els.messageInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Voice
+    els.voiceBtn.addEventListener('click', toggleVoiceRecognition);
+
+    // Search Panel
+    els.searchBtn.addEventListener('click', () => performDirectBingSearch(els.searchInput.value));
+    els.luckyBtn.addEventListener('click', () => performDirectBingSearch(els.searchInput.value, true));
+    els.searchInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter') performDirectBingSearch(els.searchInput.value);
+    });
+
+    // Browser
+    els.browserBack.addEventListener('click', browserGoBack);
+    els.browserForward.addEventListener('click', browserGoForward);
+    els.browserRefresh.addEventListener('click', browserRefresh);
+    els.browserHome.addEventListener('click', browserGoHome);
+    els.openExternal.addEventListener('click', openExternal);
+
+    // Webview
+    els.webview.addEventListener('load', () => hide(els.browserLoading));
+    els.webview.addEventListener('loadstart', () => show(els.browserLoading));
+
+    // Global functions
+    window.openBrowser = openBrowser;
+    window.clearSearchResults = clearSearchResults;
+    window.clearSearchPanelResults = clearSearchPanelResults;
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.key === '/') {
+        e.preventDefault();
+        toggleVoiceRecognition();
+      }
+      if (e.key === 'Escape' && state.isListening) {
+        state.recognition.stop();
+      }
+    });
+
+    // Welcome
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        if (els.login.classList.contains('active')) {
+          speak("NEO AI system ready. Please login.");
+        }
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
